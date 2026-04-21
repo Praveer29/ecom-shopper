@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Manage Products - {{ store_name }} Admin{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <a href="{{ url_for('admin.dashboard') }}" class="text-xs text-stone-400 hover:text-amber-600 transition-colors">Back to dashboard</a>
+    <h1 class="font-display text-4xl text-stone-900 mt-1">Products</h1>
+  </div>
+  <a href="{{ url_for('admin.add_product') }}" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl transition-colors shadow-sm text-sm">
+    + Add Product
+  </a>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden">
+  {% if products %}
+    <table class="w-full text-sm">
+      <thead class="bg-stone-50 text-stone-500 text-xs uppercase tracking-wide">
+        <tr>
+          <th class="text-left px-6 py-3">Product</th>
+          <th class="text-left px-6 py-3 hidden md:table-cell">Category</th>
+          <th class="text-right px-6 py-3">Price</th>
+          <th class="text-center px-6 py-3">Stock</th>
+          <th class="text-center px-6 py-3">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-50">
+        {% for product in products %}
+          <tr class="hover:bg-stone-50 transition-colors">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                {% if product.image_url %}
+                  <img src="{{ product.image_url }}" class="w-10 h-10 object-cover rounded-lg border border-stone-100 shrink-0" />
+                {% else %}
+                  <div class="w-10 h-10 bg-stone-100 rounded-lg flex items-center justify-center text-lg shrink-0">P</div>
+                {% endif %}
+                <span class="font-medium text-stone-800">{{ product.name }}</span>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-stone-500 hidden md:table-cell">{{ product.category }}</td>
+            <td class="px-6 py-4 text-right font-semibold text-stone-800">{{ product.price|inr }}</td>
+            <td class="px-6 py-4 text-center">
+              {% if product.stock > 5 %}
+                <span class="text-green-600 font-medium">{{ product.stock }}</span>
+              {% elif product.stock > 0 %}
+                <span class="text-yellow-600 font-medium">{{ product.stock }}</span>
+              {% else %}
+                <span class="text-red-500 font-medium">0</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-4 text-center">
+              <div class="flex items-center justify-center gap-2">
+                <a href="{{ url_for('admin.edit_product', product_id=product.id) }}" class="px-3 py-1.5 text-xs font-medium border border-stone-300 rounded-lg hover:bg-stone-50 text-stone-600 transition-colors">Edit</a>
+                <form action="{{ url_for('admin.delete_product', product_id=product.id) }}" method="post" onsubmit="return confirm('Delete {{ product.name }}? This cannot be undone.')">
+                  <button type="submit" class="px-3 py-1.5 text-xs font-medium border border-red-200 rounded-lg hover:bg-red-50 text-red-500 transition-colors">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="text-center py-16 text-stone-400">
+      <p class="font-medium mb-1">No products yet</p>
+      <a href="{{ url_for('admin.add_product') }}" class="text-amber-600 hover:underline text-sm">Add your first product</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

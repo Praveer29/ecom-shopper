@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - {{ store_name }}{% endblock %}
+
+{% block content %}
+<nav class="text-sm text-stone-400 mb-6">
+  <a href="{{ url_for('shop.index') }}" class="hover:text-amber-600">Home</a>
+  <span class="mx-2">/</span>
+  <a href="{{ url_for('shop.by_category', category_name=product.category) }}" class="hover:text-amber-600">{{ product.category }}</a>
+  <span class="mx-2">/</span>
+  <span class="text-stone-600">{{ product.name }}</span>
+</nav>
+
+<div class="grid md:grid-cols-2 gap-12">
+  <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-stone-100 aspect-square">
+    {% if product.image_url %}
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-full object-cover" />
+    {% else %}
+      <div class="w-full h-full flex items-center justify-center text-5xl text-stone-300">Product</div>
+    {% endif %}
+  </div>
+
+  <div class="flex flex-col">
+    <span class="text-xs font-semibold uppercase tracking-widest text-amber-600 mb-2">{{ product.category }}</span>
+    <h1 class="font-display text-4xl text-stone-900 mb-4">{{ product.name }}</h1>
+    <p class="text-3xl font-bold text-stone-900 mb-6">{{ product.price|inr }}</p>
+
+    <p class="text-stone-600 leading-relaxed mb-6">{{ product.description }}</p>
+
+    <div class="grid sm:grid-cols-2 gap-3 mb-6">
+      {% for highlight in highlights %}
+        <div class="bg-white border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-600">
+          {{ highlight }}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="bg-stone-100 rounded-2xl p-4 mb-6">
+      <h2 class="font-semibold text-stone-800 mb-2">Product Details</h2>
+      <p class="text-sm text-stone-600 mb-3">{{ category_story }}</p>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div>
+          <p class="text-stone-400">Category</p>
+          <p class="font-medium text-stone-700">{{ product.category }}</p>
+        </div>
+        <div>
+          <p class="text-stone-400">Availability</p>
+          <p class="font-medium text-stone-700">{{ product.stock }} in stock</p>
+        </div>
+        <div>
+          <p class="text-stone-400">Delivery</p>
+          <p class="font-medium text-stone-700">Standard shipping</p>
+        </div>
+        <div>
+          <p class="text-stone-400">Return Window</p>
+          <p class="font-medium text-stone-700">7 day returns</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 mb-6">
+      {% if product.stock > 5 %}
+        <span class="w-2.5 h-2.5 rounded-full bg-green-400 inline-block"></span>
+        <span class="text-sm text-stone-600">In stock ({{ product.stock }} available)</span>
+      {% elif product.stock > 0 %}
+        <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></span>
+        <span class="text-sm text-stone-600">Low stock - only {{ product.stock }} left</span>
+      {% else %}
+        <span class="w-2.5 h-2.5 rounded-full bg-red-400 inline-block"></span>
+        <span class="text-sm text-red-600 font-medium">Out of stock</span>
+      {% endif %}
+    </div>
+
+    {% if product.stock > 0 %}
+      <form action="{{ url_for('cart.add_to_cart', product_id=product.id) }}" method="post" class="flex gap-4 mb-4">
+        <button type="submit" class="flex-1 py-3 px-6 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl transition-colors text-lg shadow-sm">
+          Add to Cart
+        </button>
+      </form>
+    {% else %}
+      <button disabled class="py-3 px-6 bg-stone-200 text-stone-400 font-semibold rounded-xl cursor-not-allowed text-lg mb-4">
+        Out of Stock
+      </button>
+    {% endif %}
+
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('checkout.checkout') }}" class="text-center py-3 px-6 border-2 border-stone-300 hover:border-amber-500 text-stone-700 font-semibold rounded-xl transition-colors text-lg">
+        View Cart and Checkout
+      </a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}" class="text-center py-3 px-6 border-2 border-stone-300 hover:border-amber-500 text-stone-700 font-semibold rounded-xl transition-colors">
+        Login to purchase
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+{% if related_products %}
+  <section class="mt-12">
+    <h2 class="font-display text-2xl text-stone-900 mb-4">More in {{ product.category }}</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {% for item in related_products %}
+        <a href="{{ url_for('shop.product_detail', product_id=item.id) }}" class="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden hover:shadow-md transition-all">
+          <div class="aspect-square bg-stone-100">
+            {% if item.image_url %}
+              <img src="{{ item.image_url }}" alt="{{ item.name }}" class="w-full h-full object-cover" />
+            {% endif %}
+          </div>
+          <div class="p-4">
+            <p class="font-semibold text-stone-800">{{ item.name }}</p>
+            <p class="text-sm text-stone-500 mt-1">{{ item.price|inr }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<div class="mt-10">
+  <a href="{{ url_for('shop.index') }}" class="text-amber-600 hover:underline text-sm">Back to all products</a>
+</div>
+{% endblock %}
